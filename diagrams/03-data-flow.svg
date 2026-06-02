@@ -1,0 +1,127 @@
+<svg viewBox="0 0 860 560" xmlns="http://www.w3.org/2000/svg" font-family="monospace, sans-serif" font-size="12">
+
+  <!-- Title -->
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Diagram 3 — Data Flow (Sync &amp; Async Paths)</text>
+  <text x="430" y="40" text-anchor="middle" font-size="10" fill="#555">Target state on GCP · orderflow-prod-project</text>
+
+  <!-- Legend -->
+  <rect x="16" y="50" width="300" height="46" rx="5" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1"/>
+  <text x="26" y="66" font-size="9" font-weight="bold" fill="#4a5568">Legend</text>
+  <line x1="26" y1="78" x2="70" y2="78" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="78" y="82" font-size="9" fill="#2b6cb0">Synchronous path (request / response)</text>
+  <line x1="26" y1="90" x2="70" y2="90" stroke="#d69e2e" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#ao)"/>
+  <text x="78" y="94" font-size="9" fill="#d69e2e">Asynchronous path (event / CDC)</text>
+
+  <!-- ══ ROW 1: External Client → LB → API ══ -->
+  <!-- External Client -->
+  <rect x="16" y="116" width="110" height="46" rx="6" fill="#e2e8f0" stroke="#718096" stroke-width="1.5"/>
+  <text x="71" y="136" text-anchor="middle" font-size="10" font-weight="bold" fill="#4a5568">External</text>
+  <text x="71" y="151" text-anchor="middle" font-size="10" font-weight="bold" fill="#4a5568">Client</text>
+
+  <line x1="126" y1="139" x2="166" y2="139" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+
+  <!-- Cloud LB -->
+  <rect x="166" y="116" width="160" height="46" rx="6" fill="#ebf4ff" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="246" y="136" text-anchor="middle" font-size="9" font-weight="bold" fill="#2b6cb0">Cloud Load Balancer</text>
+  <text x="246" y="150" text-anchor="middle" font-size="9" fill="#718096">(Internal · private IP)</text>
+
+  <line x1="326" y1="139" x2="366" y2="139" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+
+  <!-- OrderFlow API (centre) -->
+  <rect x="366" y="104" width="200" height="76" rx="6" fill="#fff" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="466" y="124" text-anchor="middle" font-size="11" font-weight="bold" fill="#2b6cb0">OrderFlow API</text>
+  <text x="466" y="139" text-anchor="middle" font-size="9" fill="#4a5568">Go + Python pods</text>
+  <text x="466" y="153" text-anchor="middle" font-size="9" fill="#718096">GKE Autopilot · HPA</text>
+  <text x="466" y="167" text-anchor="middle" font-size="8" fill="#718096">order accept / state / lookups</text>
+
+  <!-- API → response back to client (return path label) -->
+  <text x="246" y="110" text-anchor="middle" font-size="8" fill="#718096" font-style="italic">response</text>
+
+  <!-- ══ ROW 2: Sync services (below API, each in its own column — no crossings) ══ -->
+
+  <!-- ── SYNC: API → Cloud SQL (left, straight down) ── -->
+  <line x1="400" y1="180" x2="170" y2="240" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="262" y="218" text-anchor="middle" font-size="8" fill="#2b6cb0" transform="rotate(-20,262,218)">read / write order state</text>
+
+  <!-- Cloud SQL -->
+  <rect x="36" y="240" width="240" height="72" rx="6" fill="#fff" stroke="#c53030" stroke-width="2"/>
+  <text x="156" y="258" text-anchor="middle" font-size="10" font-weight="bold" fill="#c53030">Cloud SQL PostgreSQL 14</text>
+  <text x="156" y="272" text-anchor="middle" font-size="9" fill="#4a5568">Enterprise Plus · REGIONAL HA</text>
+  <rect x="50" y="280" width="96" height="22" rx="3" fill="#fff5f5" stroke="#fc8181" stroke-width="1"/>
+  <text x="98" y="295" text-anchor="middle" font-size="8" fill="#c53030">PRIMARY  Zone A</text>
+  <rect x="158" y="280" width="102" height="22" rx="3" fill="#f0fff4" stroke="#68d391" stroke-width="1"/>
+  <text x="209" y="295" text-anchor="middle" font-size="8" fill="#276749">STANDBY  Zone B</text>
+
+  <!-- ── SYNC: API → Memorystore (straight down) ── -->
+  <line x1="466" y1="180" x2="466" y2="240" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="476" y="218" font-size="8" fill="#2b6cb0">cache lookup</text>
+
+  <!-- Memorystore -->
+  <rect x="310" y="240" width="220" height="72" rx="6" fill="#fff" stroke="#d69e2e" stroke-width="1.5"/>
+  <text x="420" y="258" text-anchor="middle" font-size="10" font-weight="bold" fill="#744210">Memorystore Redis</text>
+  <text x="420" y="272" text-anchor="middle" font-size="9" fill="#4a5568">Regional · Primary + Read Replica</text>
+  <text x="420" y="286" text-anchor="middle" font-size="9" fill="#718096">replaces on-prem Redis 7 cluster</text>
+  <text x="420" y="300" text-anchor="middle" font-size="8" fill="#718096">cache for order lookups</text>
+
+  <!-- ── SYNC: API → Secret Manager (right, no crossing) ── -->
+  <line x1="566" y1="142" x2="670" y2="142" stroke="#805ad5" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <line x1="670" y1="142" x2="670" y2="240" stroke="#805ad5" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#av)"/>
+  <text x="630" y="135" font-size="8" fill="#805ad5">credentials at startup</text>
+
+  <!-- Secret Manager -->
+  <rect x="558" y="240" width="184" height="72" rx="6" fill="#fff" stroke="#805ad5" stroke-width="1.5"/>
+  <text x="650" y="260" text-anchor="middle" font-size="10" font-weight="bold" fill="#553c9a">Secret Manager</text>
+  <text x="650" y="275" text-anchor="middle" font-size="9" fill="#4a5568">replaces HashiCorp Vault</text>
+  <text x="650" y="290" text-anchor="middle" font-size="9" fill="#718096">DB credentials, API keys</text>
+  <text x="650" y="304" text-anchor="middle" font-size="8" fill="#718096">fetched at pod startup via PSC</text>
+
+  <!-- ══ ROW 3: ASYNC — API → Kafka (publish) ══ -->
+  <line x1="466" y1="180" x2="760" y2="240" stroke="#d69e2e" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#ao)"/>
+  <text x="650" y="218" text-anchor="middle" font-size="8" fill="#d69e2e">publish  order.events  (async)</text>
+
+  <!-- Managed Kafka -->
+  <rect x="760" y="240" width="84" height="72" rx="6" fill="#fff" stroke="#744210" stroke-width="2"/>
+  <text x="802" y="258" text-anchor="middle" font-size="9" font-weight="bold" fill="#744210">Managed</text>
+  <text x="802" y="271" text-anchor="middle" font-size="9" font-weight="bold" fill="#744210">Kafka</text>
+  <text x="802" y="284" text-anchor="middle" font-size="8" fill="#4a5568">3-zone</text>
+  <text x="802" y="297" text-anchor="middle" font-size="8" fill="#718096">order.events</text>
+  <text x="802" y="309" text-anchor="middle" font-size="7" fill="#718096">PSC endpoint</text>
+
+  <!-- Kafka → consumers (straight down) -->
+  <line x1="802" y1="312" x2="802" y2="370" stroke="#d69e2e" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ao)"/>
+
+  <!-- ══ ROW 4: Downstream consumers ══ -->
+  <rect x="660" y="370" width="180" height="56" rx="6" fill="#e6ffed" stroke="#276749" stroke-width="1.5"/>
+  <text x="750" y="390" text-anchor="middle" font-size="10" font-weight="bold" fill="#276749">Airflow + Spark</text>
+  <text x="750" y="405" text-anchor="middle" font-size="9" fill="#4a5568">Data team · batch</text>
+  <text x="750" y="418" text-anchor="middle" font-size="8" fill="#718096">consumes order.events</text>
+
+  <!-- Kafka → second consumer (go left then down to avoid overlap) -->
+  <line x1="802" y1="370" x2="802" y2="440" stroke="#d69e2e" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="802" y1="440" x2="700" y2="440" stroke="#d69e2e" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ao)"/>
+
+  <rect x="510" y="410" width="180" height="56" rx="6" fill="#e6ffed" stroke="#276749" stroke-width="1.5"/>
+  <text x="600" y="430" text-anchor="middle" font-size="10" font-weight="bold" fill="#276749">Other Services</text>
+  <text x="600" y="445" text-anchor="middle" font-size="9" fill="#4a5568">future portfolio</text>
+  <text x="600" y="458" text-anchor="middle" font-size="8" fill="#718096">consumes order.events</text>
+
+  <!-- ══ PSC / private note ══ -->
+  <rect x="16" y="490" width="828" height="54" rx="6" fill="#e2e8f0" stroke="#718096" stroke-width="1"/>
+  <text x="430" y="510" text-anchor="middle" font-size="9" font-weight="bold" fill="#4a5568">All managed service traffic (Cloud SQL, Managed Kafka, Memorystore, Secret Manager) routed via Private Service Connect (PSC)</text>
+  <text x="430" y="526" text-anchor="middle" font-size="9" fill="#718096">No public IPs · no internet exposure · traffic stays on Google's internal fabric</text>
+  <text x="430" y="540" text-anchor="middle" font-size="9" fill="#718096">Cloud NAT handles outbound internet egress only (e.g. pulling container images)</text>
+
+  <!-- Arrow markers -->
+  <defs>
+    <marker id="ab" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#2b6cb0"/>
+    </marker>
+    <marker id="ao" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#d69e2e"/>
+    </marker>
+    <marker id="av" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#805ad5"/>
+    </marker>
+  </defs>
+
+</svg>

@@ -1,0 +1,155 @@
+<svg viewBox="0 0 960 620" xmlns="http://www.w3.org/2000/svg" font-family="monospace, sans-serif" font-size="12">
+
+  <!-- Title -->
+  <text x="480" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Diagram 4 — Migration Cutover Sequence</text>
+  <text x="480" y="40" text-anchor="middle" font-size="10" fill="#555">On-Premises → GCP · 5-Phase · Zero Data Loss</text>
+
+  <!-- ═══ PHASE HEADER BARS ═══ -->
+  <rect x="16"  y="54" width="174" height="40" rx="5" fill="#4a6fa5"/>
+  <text x="103" y="70" text-anchor="middle" font-size="10" font-weight="bold" fill="white">PHASE 1</text>
+  <text x="103" y="86" text-anchor="middle" font-size="9" fill="#d0e4ff">Infrastructure Warm-Up</text>
+
+  <rect x="196" y="54" width="174" height="40" rx="5" fill="#2b6cb0"/>
+  <text x="283" y="70" text-anchor="middle" font-size="10" font-weight="bold" fill="white">PHASE 2</text>
+  <text x="283" y="86" text-anchor="middle" font-size="9" fill="#d0e4ff">Live Data Replication</text>
+
+  <rect x="376" y="54" width="174" height="40" rx="5" fill="#276749"/>
+  <text x="463" y="70" text-anchor="middle" font-size="10" font-weight="bold" fill="white">PHASE 3</text>
+  <text x="463" y="86" text-anchor="middle" font-size="9" fill="#c6f6d5">Traffic Shadowing</text>
+
+  <rect x="556" y="54" width="174" height="40" rx="5" fill="#c53030"/>
+  <text x="643" y="70" text-anchor="middle" font-size="10" font-weight="bold" fill="white">PHASE 4</text>
+  <text x="643" y="86" text-anchor="middle" font-size="9" fill="#fed7d7">Cutover Switch</text>
+
+  <rect x="736" y="54" width="208" height="40" rx="5" fill="#718096"/>
+  <text x="840" y="70" text-anchor="middle" font-size="10" font-weight="bold" fill="white">PHASE 5</text>
+  <text x="840" y="86" text-anchor="middle" font-size="9" fill="#e2e8f0">Decommission</text>
+
+  <!-- Phase connector arrows -->
+  <line x1="190" y1="74" x2="196" y2="74" stroke="#cbd5e0" stroke-width="2" marker-end="url(#aw)"/>
+  <line x1="370" y1="74" x2="376" y2="74" stroke="#cbd5e0" stroke-width="2" marker-end="url(#aw)"/>
+  <line x1="550" y1="74" x2="556" y2="74" stroke="#cbd5e0" stroke-width="2" marker-end="url(#aw)"/>
+  <line x1="730" y1="74" x2="736" y2="74" stroke="#cbd5e0" stroke-width="2" marker-end="url(#aw)"/>
+
+  <!-- ═══ SWIM LANE LABELS ═══ -->
+  <rect x="16" y="104" width="70" height="220" rx="4" fill="#e2e8f0"/>
+  <text x="51" y="230" text-anchor="middle" font-size="9" font-weight="bold" fill="#4a5568" transform="rotate(-90,51,230)">ON-PREMISES</text>
+
+  <rect x="16" y="334" width="70" height="270" rx="4" fill="#ebf4ff"/>
+  <text x="51" y="475" text-anchor="middle" font-size="9" font-weight="bold" fill="#2b6cb0" transform="rotate(-90,51,475)">GCP TARGET</text>
+
+  <!-- ═══ ON-PREM LANE ═══ -->
+
+  <!-- On-prem cluster block -->
+  <rect x="96" y="112" width="848" height="70" rx="6" fill="#fff" stroke="#718096" stroke-width="1.5"/>
+  <text x="116" y="132" font-size="10" font-weight="bold" fill="#4a5568">On-Prem DC: kubeadm cluster + OrderFlow pods (Go + Python)</text>
+  <text x="116" y="148" font-size="9" fill="#718096">Kong API gateway · F5 LB · serving 100% client traffic</text>
+  <text x="116" y="162" font-size="9" fill="#718096">Phases 1–3: remains primary.  Phase 4 step 4.1: put into Read-Only mode.  Phase 5: idle then decommissioned.</text>
+
+  <!-- On-prem PostgreSQL -->
+  <rect x="96" y="194" width="260" height="56" rx="6" fill="#fff" stroke="#718096" stroke-width="1.5"/>
+  <text x="226" y="214" text-anchor="middle" font-size="10" font-weight="bold" fill="#4a5568">PostgreSQL 14 (on-prem)</text>
+  <text x="226" y="229" text-anchor="middle" font-size="9" fill="#4a5568">SOURCE OF TRUTH  ← Phases 1–3</text>
+  <text x="226" y="243" text-anchor="middle" font-size="8" fill="#718096">single primary + local read replica</text>
+
+  <!-- On-prem Kafka -->
+  <rect x="376" y="194" width="260" height="56" rx="6" fill="#fff" stroke="#718096" stroke-width="1.5"/>
+  <text x="506" y="214" text-anchor="middle" font-size="10" font-weight="bold" fill="#4a5568">Kafka 3.x (on-prem)</text>
+  <text x="506" y="229" text-anchor="middle" font-size="9" fill="#718096">shared 5-broker cluster</text>
+  <text x="506" y="243" text-anchor="middle" font-size="9" fill="#718096">topic: order.events</text>
+
+  <!-- Phase 5 decommission note -->
+  <rect x="736" y="194" width="208" height="56" rx="6" fill="#e2e8f0" stroke="#718096" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="840" y="214" text-anchor="middle" font-size="9" fill="#4a5568">On-prem kept IDLE</text>
+  <text x="840" y="229" text-anchor="middle" font-size="9" fill="#4a5568">7-day safety window</text>
+  <text x="840" y="243" text-anchor="middle" font-size="8" fill="#718096">then decommissioned</text>
+
+  <!-- ── ROLLBACK ZONE banner (between on-prem DB and GCP, spanning phases 2+3) ── -->
+  <rect x="196" y="262" width="354" height="22" rx="4" fill="#c6f6d5" stroke="#276749" stroke-width="1"/>
+  <text x="373" y="277" text-anchor="middle" font-size="9" font-weight="bold" fill="#276749">✅  ROLLBACK ZONE  (Phases 2 &amp; 3)  —  On-Prem is source of truth · abort = zero customer impact</text>
+
+  <!-- Rollback trigger text -->
+  <text x="200" y="300" font-size="8" fill="#276749">Trigger A: Data corruption in Cloud SQL replication  →  stop DMS, on-prem unaffected</text>
+  <text x="200" y="314" font-size="8" fill="#276749">Trigger B: High latency / pod crashes during Phase 3 shadow traffic  →  stop mirroring, re-route to on-prem only</text>
+
+  <!-- ── POINT OF NO RETURN vertical line ── -->
+  <line x1="556" y1="104" x2="556" y2="600" stroke="#c53030" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="558" y="336" font-size="8" fill="#c53030" font-weight="bold">🛑 POINT OF NO RETURN</text>
+  <text x="558" y="350" font-size="8" fill="#c53030">GCP accepts first live write</text>
+  <text x="558" y="364" font-size="8" fill="#c53030">On-prem now stale</text>
+  <text x="558" y="378" font-size="8" fill="#c53030">→ Forward Fix only</text>
+  <text x="558" y="392" font-size="8" fill="#c53030">(Cloud SQL HA +</text>
+  <text x="558" y="406" font-size="8" fill="#c53030"> GKE auto-healing)</text>
+
+  <!-- Phase 4 steps (right of the no-return line) -->
+  <rect x="558" y="420" width="368" height="74" rx="4" fill="#fff5f5" stroke="#c53030" stroke-width="1"/>
+  <text x="568" y="436" font-size="9" font-weight="bold" fill="#c53030">Phase 4 Steps:</text>
+  <text x="568" y="451" font-size="8" fill="#4a5568">4.1  Put Kong on-prem gateway into Read-Only mode (stop writes)</text>
+  <text x="568" y="465" font-size="8" fill="#4a5568">4.2  Monitor DMS replication lag → wait until lag = 0</text>
+  <text x="568" y="479" font-size="8" fill="#4a5568">4.3  Flip DNS / gateway routing → 100% traffic to GCP</text>
+  <text x="568" y="493" font-size="8" fill="#4a5568">4.4  Re-enable writes · OrderFlow now live on GCP</text>
+
+  <!-- ═══ GCP LANE ═══ -->
+
+  <!-- Phase 1: Terraform provisions -->
+  <rect x="96" y="342" width="174" height="74" rx="6" fill="#ebf4ff" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="183" y="360" text-anchor="middle" font-size="9" font-weight="bold" fill="#2b6cb0">Phase 1: Provision</text>
+  <text x="183" y="374" text-anchor="middle" font-size="8" fill="#4a5568">Terraform deploys:</text>
+  <text x="183" y="387" text-anchor="middle" font-size="8" fill="#4a5568">GKE Autopilot cluster</text>
+  <text x="183" y="400" text-anchor="middle" font-size="8" fill="#4a5568">Cloud SQL (schema seed)</text>
+  <text x="183" y="413" text-anchor="middle" font-size="8" fill="#4a5568">Managed Kafka · Redis</text>
+
+  <!-- DMS CDC arrow: on-prem PG → GCP Cloud SQL (vertical, no crossing) -->
+  <line x1="226" y1="250" x2="226" y2="342" stroke="#d69e2e" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#ao)"/>
+  <text x="232" y="300" font-size="8" fill="#d69e2e">DMS CDC</text>
+  <text x="232" y="312" font-size="8" fill="#d69e2e">continuous</text>
+  <text x="232" y="324" font-size="8" fill="#d69e2e">replication</text>
+
+  <!-- Phase 2: Cloud SQL live mirror -->
+  <rect x="196" y="342" width="174" height="74" rx="6" fill="#fff" stroke="#c53030" stroke-width="2"/>
+  <text x="283" y="360" text-anchor="middle" font-size="9" font-weight="bold" fill="#c53030">Cloud SQL PG14</text>
+  <text x="283" y="374" text-anchor="middle" font-size="9" fill="#4a5568">Enterprise Plus · REGIONAL</text>
+  <text x="283" y="388" text-anchor="middle" font-size="8" fill="#718096">Phase 2: live mirror</text>
+  <text x="283" y="402" text-anchor="middle" font-size="8" fill="#718096">of on-prem DB via DMS</text>
+  <text x="283" y="416" text-anchor="middle" font-size="8" font-weight="bold" fill="#c53030">Phase 4+: PRIMARY</text>
+
+  <!-- Phase 3: GKE shadow traffic -->
+  <rect x="376" y="342" width="174" height="74" rx="6" fill="#fff" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="463" y="360" text-anchor="middle" font-size="9" font-weight="bold" fill="#2b6cb0">GKE Autopilot</text>
+  <text x="463" y="374" text-anchor="middle" font-size="9" fill="#4a5568">OrderFlow pods</text>
+  <text x="463" y="388" text-anchor="middle" font-size="8" fill="#718096">Phase 3: shadow reads</text>
+  <text x="463" y="402" text-anchor="middle" font-size="8" fill="#718096">(mirrored from Kong)</text>
+  <text x="463" y="416" text-anchor="middle" font-size="8" font-weight="bold" fill="#2b6cb0">Phase 4+: 100% traffic</text>
+
+  <!-- Managed Kafka GCP -->
+  <rect x="96" y="428" width="454" height="56" rx="6" fill="#fff" stroke="#744210" stroke-width="2"/>
+  <text x="323" y="448" text-anchor="middle" font-size="10" font-weight="bold" fill="#744210">Managed Service for Apache Kafka  —  orderflow-prod-kafka</text>
+  <text x="323" y="463" text-anchor="middle" font-size="9" fill="#4a5568">Active from Phase 1 · zero code changes · drop-in Kafka 3.x compatibility</text>
+  <text x="323" y="476" text-anchor="middle" font-size="8" fill="#718096">Phase 2–3: consumers validate against shadow traffic · Phase 4+: live producer</text>
+
+  <!-- Kafka arrow from on-prem Kafka down (vertical, no crossing) -->
+  <line x1="506" y1="250" x2="506" y2="428" stroke="#d69e2e" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ao)"/>
+  <text x="512" y="350" font-size="8" fill="#d69e2e">MirrorMaker 2</text>
+  <text x="512" y="363" font-size="8" fill="#d69e2e">(if needed for</text>
+  <text x="512" y="376" font-size="8" fill="#d69e2e">consumer cutover)</text>
+
+  <!-- ── Decommission note ── -->
+  <rect x="16" y="500" width="928" height="110" rx="6" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1"/>
+  <text x="480" y="520" text-anchor="middle" font-size="9" font-weight="bold" fill="#4a5568">Phase 5: Decommission</text>
+  <text x="480" y="537" text-anchor="middle" font-size="9" fill="#718096">Keep on-prem infrastructure idle for 7 days after successful cutover (safety window).</text>
+  <text x="480" y="552" text-anchor="middle" font-size="9" fill="#718096">Monitor GCP error rates, latency, and Cloud SQL replication health during this window.</text>
+  <text x="480" y="567" text-anchor="middle" font-size="9" fill="#718096">Shut down: on-prem kubeadm cluster · PostgreSQL primary · Redis cluster · Kafka brokers · legacy AWS GitLab CI runners.</text>
+  <text x="480" y="582" text-anchor="middle" font-size="9" fill="#718096">Keep VPN / Interconnect until confirmed no remaining cross-environment traffic.</text>
+  <text x="480" y="597" text-anchor="middle" font-size="9" fill="#718096">Final step: close the on-prem to GCP VPN tunnel and remove the on-prem firewall rules.</text>
+
+  <!-- Arrow markers -->
+  <defs>
+    <marker id="aw" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#cbd5e0"/>
+    </marker>
+    <marker id="ao" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#d69e2e"/>
+    </marker>
+  </defs>
+
+</svg>
